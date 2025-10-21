@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Игра Пазл</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        .level-select {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .level-btn {
+            padding: 20px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: bold;
+        }
+
+        .level-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .timer, .moves {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .game-layout {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .image-preview {
+            text-align: center;
+        }
+
+        .preview-img {
+            max-width: 200px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .puzzle-area {
+            position: relative;
+            background: #ecf0f1;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .puzzle-piece {
+            position: absolute;
+            background-size: cover;
+            background-position: center;
+            cursor: move;
+            transition: box-shadow 0.2s;
+            border-radius: 5px;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            user-select: none;
+        }
+
+        .puzzle-piece:hover {
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.5);
+            z-index: 10;
+        }
+
+        .puzzle-piece.dragging {
+            opacity: 0.7;
+            z-index: 100;
+            cursor: grabbing;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .win-message {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 1.5em;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .snap-indicator {
+            position: absolute;
+            border: 3px dashed #28a745;
+            pointer-events: none;
+            display: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧩 Игра Пазл</h1>
+        
+        <div class="level-select" id="levelSelect">
+            <button class="level-btn" data-level="3">Легко<br>(3x3)</button>
+            <button class="level-btn" data-level="4">Средне<br>(4x4)</button>
+            <button class="level-btn" data-level="5">Сложно<br>(5x5)</button>
+            <button class="level-btn" data-level="6">Эксперт<br>(6x6)</button>
+        </div>
+
+        <div id="gameArea" class="hidden">
+            <div class="game-info">
+                <div class="timer">⏱️ Время: <span id="timer">00:00</span></div>
+                <div class="moves">🔄 Перемещений: <span id="moves">0</span></div>
+            </div>
+
+            <div class="game-layout">
+                <div class="image-preview">
+                    <img id="previewImg" class="preview-img" alt="Картинка для пазла">
+                </div>
+
+                <div id="puzzleArea" class="puzzle-area">
+                    <div class="snap-indicator" id="snapIndicator"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" onclick="shufflePuzzle()">🔀 Перемешать</button>
+                <button class="btn btn-success" onclick="checkSolution()">✓ Проверить</button>
+                <button class="btn btn-secondary" onclick="backToMenu()">⬅️ В меню</button>
+            </div>
+
+            <div class="win-message" id="winMessage">
+                🎉 Поздравляем! Вы собрали пазл!
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const images = [
+            'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3Me_vy_UllvFDmxN7bTRpUQMINvJ9uCemPQ&sыы',
+            'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800',
+            'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=800',
+            'https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800',
+            'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800',
+            'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800'
+        ];
+
+        let gridSize = 3;
+        let pieces = [];
+        let moves = 0;
+        let timer = 0;
+        let timerInterval;
+        let currentImage = '';
+        let draggedPiece = null;
+        let pieceSize = 0;
+        let areaSize = 600;
+        const snapThreshold = 20;
+
+        document.querySelectorAll('.level-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                gridSize = parseInt(this.dataset.level);
+                currentImage = images[Math.floor(Math.random() * images.length)];
+                startGame();
+            });
+        });
+
+        function startGame() {
+            document.getElementById('levelSelect').classList.add('hidden');
+            document.getElementById('gameArea').classList.remove('hidden');
+            document.getElementById('previewImg').src = currentImage;
+            moves = 0;
+            timer = 0;
+            updateMoves();
+            updateTimer();
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timer++;
+                updateTimer();
+            }, 1000);
+            initPuzzle();
+        }
+
+        function initPuzzle() {
+            const container = document.getElementById('puzzleArea');
+            container.innerHTML = '<div class="snap-indicator" id="snapIndicator"></div>';
+            
+            pieceSize = areaSize / gridSize;
+            container.style.width = areaSize + 'px';
+            container.style.height = areaSize + 'px';
+            
+            pieces = [];
+            
+            for (let i = 0; i < gridSize * gridSize; i++) {
+                const row = Math.floor(i / gridSize);
+                const col = i % gridSize;
+                
+                const piece = {
+                    id: i,
+                    correctRow: row,
+                    correctCol: col,
+                    currentX: 0,
+                    currentY: 0,
+                    element: null
+                };
+                
+                const pieceEl = document.createElement('div');
+                pieceEl.className = 'puzzle-piece';
+                pieceEl.style.width = pieceSize + 'px';
+                pieceEl.style.height = pieceSize + 'px';
+                pieceEl.style.backgroundImage = `url(${currentImage})`;
+                pieceEl.style.backgroundSize = `${areaSize}px ${areaSize}px`;
+                pieceEl.style.backgroundPosition = `-${col * pieceSize}px -${row * pieceSize}px`;
+                
+                pieceEl.addEventListener('mousedown', startDrag);
+                pieceEl.addEventListener('touchstart', startDrag);
+                
+                piece.element = pieceEl;
+                pieces.push(piece);
+                container.appendChild(pieceEl);
+            }
+            
+            shufflePuzzle();
+        }
+
+        function startDrag(e) {
+            e.preventDefault();
+            draggedPiece = pieces.find(p => p.element === e.target);
+            if (!draggedPiece) return;
+            
+            draggedPiece.element.classList.add('dragging');
+            
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            
+            const rect = draggedPiece.element.getBoundingClientRect();
+            draggedPiece.offsetX = clientX - rect.left;
+            draggedPiece.offsetY = clientY - rect.top;
+            
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('mouseup', stopDrag);
+            document.addEventListener('touchmove', drag);
+            document.addEventListener('touchend', stopDrag);
+        }
+
+        function drag(e) {
+            if (!draggedPiece) return;
+            e.preventDefault();
+            
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            
+            const container = document.getElementById('puzzleArea');
+            const rect = container.getBoundingClientRect();
+            
+            let x = clientX - rect.left - draggedPiece.offsetX;
+            let y = clientY - rect.top - draggedPiece.offsetY;
+            
+            x = Math.max(0, Math.min(x, areaSize - pieceSize));
+            y = Math.max(0, Math.min(y, areaSize - pieceSize));
+            
+            draggedPiece.currentX = x;
+            draggedPiece.currentY = y;
+            draggedPiece.element.style.left = x + 'px';
+            draggedPiece.element.style.top = y + 'px';
+            
+            showSnapIndicator(x, y);
+        }
+
+        function stopDrag(e) {
+            if (!draggedPiece) return;
+            
+            draggedPiece.element.classList.remove('dragging');
+            
+            const correctX = draggedPiece.correctCol * pieceSize;
+            const correctY = draggedPiece.correctRow * pieceSize;
+            
+            const distX = Math.abs(draggedPiece.currentX - correctX);
+            const distY = Math.abs(draggedPiece.currentY - correctY);
+            
+            if (distX < snapThreshold && distY < snapThreshold) {
+                draggedPiece.currentX = correctX;
+                draggedPiece.currentY = correctY;
+                draggedPiece.element.style.left = correctX + 'px';
+                draggedPiece.element.style.top = correctY + 'px';
+                draggedPiece.element.style.boxShadow = '0 0 15px #28a745';
+                setTimeout(() => {
+                    draggedPiece.element.style.boxShadow = '';
+                }, 500);
+            }
+            
+            hideSnapIndicator();
+            moves++;
+            updateMoves();
+            
+            document.removeEventListener('mousemove', drag);
+            document.removeEventListener('mouseup', stopDrag);
+            document.removeEventListener('touchmove', drag);
+            document.removeEventListener('touchend', stopDrag);
+            
+            draggedPiece = null;
+        }
+
+        function showSnapIndicator(x, y) {
+            const indicator = document.getElementById('snapIndicator');
+            
+            for (let i = 0; i < pieces.length; i++) {
+                const piece = pieces[i];
+                const correctX = piece.correctCol * pieceSize;
+                const correctY = piece.correctRow * pieceSize;
+                
+                const distX = Math.abs(x - correctX);
+                const distY = Math.abs(y - correctY);
+                
+                if (distX < snapThreshold && distY < snapThreshold && piece !== draggedPiece) {
+                    indicator.style.left = correctX + 'px';
+                    indicator.style.top = correctY + 'px';
+                    indicator.style.width = pieceSize + 'px';
+                    indicator.style.height = pieceSize + 'px';
+                    indicator.style.display = 'block';
+                    return;
+                }
+            }
+            
+            indicator.style.display = 'none';
+        }
+
+        function hideSnapIndicator() {
+            document.getElementById('snapIndicator').style.display = 'none';
+        }
+
+        function shufflePuzzle() {
+            document.getElementById('winMessage').style.display = 'none';
+            
+            pieces.forEach(piece => {
+                const randomX = Math.random() * (areaSize - pieceSize);
+                const randomY = Math.random() * (areaSize - pieceSize);
+                
+                piece.currentX = randomX;
+                piece.currentY = randomY;
+                piece.element.style.left = randomX + 'px';
+                piece.element.style.top = randomY + 'px';
+                piece.element.style.boxShadow = '';
+            });
+            
+            moves = 0;
+            updateMoves();
+        }
+
+        function checkSolution() {
+            let allCorrect = true;
+            
+            pieces.forEach(piece => {
+                const correctX = piece.correctCol * pieceSize;
+                const correctY = piece.correctRow * pieceSize;
+                
+                const distX = Math.abs(piece.currentX - correctX);
+                const distY = Math.abs(piece.currentY - correctY);
+                
+                if (distX > 5 || distY > 5) {
+                    allCorrect = false;
+                }
+            });
+            
+            if (allCorrect) {
+                clearInterval(timerInterval);
+                document.getElementById('winMessage').style.display = 'block';
+                
+                pieces.forEach(piece => {
+                    const correctX = piece.correctCol * pieceSize;
+                    const correctY = piece.correctRow * pieceSize;
+                    piece.currentX = correctX;
+                    piece.currentY = correctY;
+                    piece.element.style.left = correctX + 'px';
+                    piece.element.style.top = correctY + 'px';
+                });
+            } else {
+                alert('Еще не все кусочки на своих местах! Продолжайте собирать пазл 🧩');
+            }
+        }
+
+        function updateMoves() {
+            document.getElementById('moves').textContent = moves;
+        }
+
+        function updateTimer() {
+            const minutes = Math.floor(timer / 60).toString().padStart(2, '0');
+            const seconds = (timer % 60).toString().padStart(2, '0');
+            document.getElementById('timer').textContent = `${minutes}:${seconds}`;
+        }
+
+        function backToMenu() {
+            clearInterval(timerInterval);
+            document.getElementById('gameArea').classList.add('hidden');
+            document.getElementById('levelSelect').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

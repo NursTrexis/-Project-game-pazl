@@ -1,0 +1,224 @@
+
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e7e34, #0f4d1e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            color: white;
+            font-size: 18px;
+        }
+
+        .trump-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .trump-card {
+            width: 60px;
+            height: 90px;
+            background: white;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .computer-hand {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .computer-cards {
+            display: flex;
+            justify-content: center;
+            gap: -30px;
+            flex-wrap: wrap;
+            min-height: 100px;
+        }
+
+        .card-back {
+            width: 70px;
+            height: 100px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            border: 2px solid white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            position: relative;
+            margin: 0 -25px;
+        }
+
+        .card-back::before {
+            content: '🂠';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 40px;
+            color: white;
+        }
+
+        .battlefield {
+            min-height: 200px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card-pair {
+            position: relative;
+            width: 80px;
+            height: 120px;
+        }
+
+        .card {
+            width: 80px;
+            height: 120px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-size: 28px;
+            position: absolute;
+            user-select: none;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .card.selected {
+            transform: translateY(-15px);
+            box-shadow: 0 8px 16px rgba(255, 215, 0, 0.6);
+        }
+
+        .card.defending {
+            top: 20px;
+            left: 10px;
+        }
+
+        .card.red {
+            color: #e74c3c;
+        }
+
+        .card.black {
+            color: #2c3e50;
+        }
+
+        .player-hand {
+            text-align: center;
+        }
+
+        .player-cards {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            min-height: 120px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-take {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-take:hover {
+            background: #c0392b;
+        }
+
+        .btn-done {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-done:hover {
+            background: #229954;
+        }
+
+        .btn-new {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-new:hover {
+            background: #2980b9;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .message {
+            text-align: center;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 15px 0;
+            min-height: 30px;
+        }
+
+        .game-over {
+            text-align: center;
+            color: #f1c40f;
+            font-size: 32px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .deck-info {
+            text-align: center;
+            color: white;
+            font-size: 16px;
+            margin: 10px 0;
+        }
